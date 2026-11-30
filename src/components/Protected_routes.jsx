@@ -1,12 +1,15 @@
 import React from 'react';
 import { Navigate, Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
-const ProtectedRoute = ({ user, requiredRole, children }) => {
-  if (!user) {
+const ProtectedRoute = ({ requiredRole, children }) => {
+  const { user: currentUser } = useAuth();
+
+  if (!currentUser) {
     return <Navigate to="/login" replace />;
   }
 
-  if (requiredRole && user.rol !== requiredRole) {
+  if (requiredRole && currentUser.rol !== requiredRole) {
     return (
       <div className="min-h-[80vh] bg-[#001326] flex items-center justify-center p-6">
         <div className="max-w-md w-full figma-card p-8 text-center space-y-4">
