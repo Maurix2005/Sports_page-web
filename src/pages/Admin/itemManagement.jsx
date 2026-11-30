@@ -1,19 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../../services/apiClient';
+import { ESTADOS_FISICOS } from '../../utils/constants';
+
+const EMPTY_FORM = {
+  codigo: '',
+  nombre: '',
+  deporte: '',
+  estadoFisico: 'NUEVO',
+  cantidadTotal: '',
+};
 
 const ItemManagement = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState('');
-
-  const [formData, setFormData] = useState({
-    codigo: '',
-    nombre: '',
-    deporte: '',
-    estadoFisico: 'NUEVO',
-    cantidadTotal: '',
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
 
   const fetchItems = async () => {
     try {
@@ -39,19 +41,15 @@ const ItemManagement = () => {
       nombre: item.nombre || '',
       deporte: item.deporte || '',
       estadoFisico: item.estadoFisico || 'BUENO',
-      cantidadTotal: item.cantidadTotal ?? item.disponibles ?? '',
+      // El GET solo garantiza "disponibles": no lo usamos como total para
+      // no bajar el inventario sin querer. Si la API manda cantidadTotal, se usa.
+      cantidadTotal: item.cantidadTotal ?? '',
     });
   };
 
   const handleCancelEdit = () => {
     setEditingId(null);
-    setFormData({
-      codigo: '',
-      nombre: '',
-      deporte: '',
-      estadoFisico: 'NUEVO',
-      cantidadTotal: '',
-    });
+    setFormData(EMPTY_FORM);
   };
 
   const handleSubmit = async (e) => {
@@ -158,9 +156,11 @@ const ItemManagement = () => {
                   disabled={loading}
                   className="figma-input"
                 >
-                  <option value="NUEVO">NUEVO</option>
-                  <option value="BUENO">BUENO</option>
-                  <option value="DESGASTADO">DESGASTADO</option>
+                  {ESTADOS_FISICOS.map((estado) => (
+                    <option key={estado} value={estado}>
+                      {estado}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -171,6 +171,7 @@ const ItemManagement = () => {
                   name="cantidadTotal"
                   min="1"
                   required
+                  placeholder={editingId ? 'Nuevo total' : ''}
                   value={formData.cantidadTotal}
                   onChange={handleChange}
                   disabled={loading}
@@ -210,7 +211,7 @@ const ItemManagement = () => {
                     <th className="pb-2 pr-2">Code:</th>
                     <th className="pb-2 px-2">Name:</th>
                     <th className="pb-2 px-2">Status:</th>
-                    <th className="pb-2 px-2">Total:</th>
+                    <th className="pb-2 px-2">Disp.:</th>
                     <th className="pb-2 pl-2 text-right"></th>
                   </tr>
                 </thead>

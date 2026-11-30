@@ -75,6 +75,7 @@ const UsersManagement = () => {
                   <th className="pb-3 pr-3">User:</th>
                   <th className="pb-3 px-3">Id:</th>
                   <th className="pb-3 px-3">Email:</th>
+                  <th className="pb-3 px-3">Status:</th>
                   <th className="pb-3 px-3">Role:</th>
                   <th className="pb-3 pl-3 text-right">Action:</th>
                 </tr>
@@ -94,6 +95,15 @@ const UsersManagement = () => {
                     <td className="py-2.5 px-3 border-b border-[#001326]/40">
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white ${
+                          u.activo ? 'bg-emerald-600' : 'bg-[#FE3B3B]'
+                        }`}
+                      >
+                        {u.activo ? 'ACTIVO' : 'INACTIVO'}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-3 border-b border-[#001326]/40">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white ${
                           u.rol === 'ADMIN' ? 'bg-[#0050B3]' : 'bg-[#001326]'
                         }`}
                       >
@@ -105,7 +115,7 @@ const UsersManagement = () => {
                         type="button"
                         disabled={loadingId === u.id}
                         onClick={() => handleToggleRole(u)}
-                        className={`px-4 py-1 text-[11px] uppercase ${
+                        className={`px-4 py-1 text-[11px] uppercase disabled:opacity-50 disabled:cursor-not-allowed ${
                           u.rol === 'ADMIN' ? 'figma-btn-red' : 'figma-btn-orange'
                         }`}
                       >
@@ -120,7 +130,7 @@ const UsersManagement = () => {
                 ))}
                 {filteredUsers.length === 0 && (
                   <tr>
-                    <td colSpan="5" className="py-6 text-center opacity-70">
+                    <td colSpan="6" className="py-6 text-center opacity-70">
                       No se encontraron usuarios.
                     </td>
                   </tr>
