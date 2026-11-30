@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../../services/apiClient';
+import { formatDateTime } from '../../utils/formatters';
 
 const MyLoans = () => {
   const [loans, setLoans] = useState([]);
@@ -76,6 +77,7 @@ const MyLoans = () => {
                   <tr className="text-xs font-bold border-b border-[#001326]/30">
                     <th className="pb-3 pr-3">Item:</th>
                     <th className="pb-3 px-3">Cant:</th>
+                    <th className="pb-3 px-3">Salida:</th>
                     <th className="pb-3 px-3">Actividad:</th>
                     <th className="pb-3 px-3">Estatus:</th>
                     <th className="pb-3 pl-3">Notas:</th>
@@ -89,6 +91,9 @@ const MyLoans = () => {
                       </td>
                       <td className="py-3 px-3 border-b border-[#001326]/30">
                         {loan.cantidad}
+                      </td>
+                      <td className="py-3 px-3 border-b border-[#001326]/30">
+                        {formatDateTime(loan.horaSalida)}
                       </td>
                       <td className="py-3 px-3 border-b border-[#001326]/30">
                         {loan.canchaOActividad || '-'}
@@ -111,7 +116,7 @@ const MyLoans = () => {
                   ))}
                   {filteredLoans.length === 0 && (
                     <tr>
-                      <td colSpan="5" className="py-8 text-center opacity-70">
+                      <td colSpan="6" className="py-8 text-center opacity-70">
                         No tienes préstamos en esta sección.
                       </td>
                     </tr>

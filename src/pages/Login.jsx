@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../services/apiClient';
+import { useAuth } from '../context/AuthContext';
 
-const Login = ({ onLoginSuccess }) => {
+const Login = () => {
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -15,20 +17,23 @@ const Login = ({ onLoginSuccess }) => {
     setError('');
     setLoading(true);
 
+    if (!email.trim() || !password.trim()) {
+      setError('Ingresa tu email y contraseña');
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      // Petición al endpoint de la rúbrica: POST /api/auth/login
-      // (apiFetch ya envía automáticamente el header x-api-token)
+      // POST /api/auth/login (apiFetch envía x-api-token automáticamente)
       const data = await apiFetch('/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
 
-      // La API responde con { token: "eyJhbG...", user: { id, nombre, rol } }
-      if (onLoginSuccess) {
-        onLoginSuccess(data);
-      }
+      // Guarda token + usuario en localStorage y actualiza el contexto
+      login(data);
 
-      // Redirigir según el rol devuelto por el JWT/usuario
       navigate(data.user?.rol === 'ADMIN' ? '/admin/items' : '/inventory');
     } catch (err) {
       setError(err.message || 'Correo o contraseña incorrectos');
@@ -40,12 +45,12 @@ const Login = ({ onLoginSuccess }) => {
   return (
     <div className="min-h-screen bg-[#021226] flex items-center justify-center p-6 font-sans">
       <div className="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 items-center gap-12">
-        
+
         {/* Columna Izquierda: Logo */}
         <div className="flex flex-col items-center justify-center">
-          <img 
-            src="/logo.png" 
-            alt="Logo Coordinación Deportiva" 
+          <img
+            src="/logo.png"
+            alt="Logo Coordinación Deportiva"
             className="w-80 h-80 object-contain drop-shadow-lg"
           />
         </div>
@@ -53,7 +58,7 @@ const Login = ({ onLoginSuccess }) => {
         {/* Columna Derecha: Tarjeta de Formulario */}
         <div className="bg-[#EAE2D3] border-[3px] border-[#F05A1A] rounded-3xl p-8 md:p-10 shadow-2xl">
           <form onSubmit={handleSubmit} className="space-y-6">
-            
+
             {error && (
               <div className="bg-red-100 border border-red-500 text-red-700 px-4 py-2 rounded-xl text-xs font-semibold text-center">
                 {error}
@@ -112,6 +117,6 @@ const Login = ({ onLoginSuccess }) => {
       </div>
     </div>
   );
-}
+};
 
 export default Login;

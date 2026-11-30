@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../../services/apiClient';
 import ItemCard from '../../components/cardItem';
 import RequestLoan from '../../components/Request_loan';
+import { DEPORTES } from '../../utils/constants';
 
 const Dashboard = () => {
   const [items, setItems] = useState([]);
@@ -46,10 +47,11 @@ const Dashboard = () => {
               className="figma-input w-auto min-w-40"
             >
               <option value="">Todos los deportes</option>
-              <option value="Fútbol">Fútbol</option>
-              <option value="Básquetbol">Básquetbol</option>
-              <option value="Voleibol">Voleibol</option>
-              <option value="Atletismo">Atletismo</option>
+              {DEPORTES.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
             </select>
 
             <label className="flex items-center gap-2 text-xs font-bold text-[#E1DACA] cursor-pointer">
