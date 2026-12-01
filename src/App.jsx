@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
 import NavBar from './components/NavBar';
 import ProtectedRoute from './components/Protected_routes';
 import Login from './pages/Login';
@@ -11,48 +12,28 @@ import Reception from './pages/Admin/Reception';
 import UsersManagement from './pages/Admin/Users';
 
 const App = () => {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('userSession');
-    return saved ? JSON.parse(saved) : null;
-  });
-
-  const handleLoginSuccess = (authData) => {
-    localStorage.setItem('userToken', authData.token);
-    localStorage.setItem('userSession', JSON.stringify(authData.user));
-    setUser(authData.user);
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem('userToken');
-    localStorage.removeItem('userSession');
-    setUser(null);
-  };
+  const { user, isAdmin } = useAuth();
+  const homePath = isAdmin ? '/admin/items' : '/inventory';
 
   return (
     <BrowserRouter>
-      {user && <NavBar user={user} onLogout={handleLogout} />}
+      {user && <NavBar />}
 
       <Routes>
         <Route
           path="/login"
-          element={
-            user ? (
-              <Navigate to={user.rol === 'ADMIN' ? '/admin/items' : '/inventory'} replace />
-            ) : (
-              <Login onLoginSuccess={handleLoginSuccess} />
-            )
-          }
+          element={user ? <Navigate to={homePath} replace /> : <Login />}
         />
         <Route
           path="/register"
-          element={user ? <Navigate to="/inventory" replace /> : <Register />}
+          element={user ? <Navigate to={homePath} replace /> : <Register />}
         />
 
         {/* Rutas USER */}
         <Route
           path="/inventory"
           element={
-            <ProtectedRoute user={user}>
+            <ProtectedRoute>
               <Dashboard />
             </ProtectedRoute>
           }
@@ -60,17 +41,17 @@ const App = () => {
         <Route
           path="/my-loans"
           element={
-            <ProtectedRoute user={user}>
+            <ProtectedRoute>
               <MyLoans />
             </ProtectedRoute>
           }
         />
 
-        {/* Rutas ADMIN (sin <div> duplicando título) */}
+        {/* Rutas ADMIN */}
         <Route
           path="/admin/items"
           element={
-            <ProtectedRoute user={user} requiredRole="ADMIN">
+            <ProtectedRoute requiredRole="ADMIN">
               <ItemManagement />
             </ProtectedRoute>
           }
@@ -78,7 +59,7 @@ const App = () => {
         <Route
           path="/admin/reception"
           element={
-            <ProtectedRoute user={user} requiredRole="ADMIN">
+            <ProtectedRoute requiredRole="ADMIN">
               <Reception />
             </ProtectedRoute>
           }
@@ -86,7 +67,7 @@ const App = () => {
         <Route
           path="/admin/users"
           element={
-            <ProtectedRoute user={user} requiredRole="ADMIN">
+            <ProtectedRoute requiredRole="ADMIN">
               <UsersManagement />
             </ProtectedRoute>
           }
