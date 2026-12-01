@@ -88,4 +88,4 @@ para que las rutas SPA no devuelvan 404 al recargar. Configura las variables
 
 ## Equipo
 
-_Nombres de los integrantes._
+Mauricio Joel Chávez Durón
