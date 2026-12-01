@@ -32,7 +32,34 @@ const UsersManagement = () => {
       });
       await fetchUsers();
     } catch (err) {
-      setError(err.message || 'Error al cambiar el rol');
+      setError(err.message || 'Error changing role');
+    } finally {
+      setLoadingId(null);
+    }
+  };
+
+  // Function to activate / deactivate accounts
+  const handleToggleStatus = async (user) => {
+    const newStatus = !user.activo;
+    const actionVerb = newStatus ? 'activate' : 'deactivate';
+    const actionGerund = newStatus ? 'activating' : 'deactivating';
+
+    if (!window.confirm(`Are you sure you want to ${actionVerb} ${user.nombre}'s account?`)) {
+      return;
+    }
+
+    setLoadingId(user.id);
+    setError('');
+
+    try {
+      // Adjust the route (/status) and payload ({ activo }) if your backend uses different names
+      await apiFetch(`/users/${user.id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ activo: newStatus }),
+      });
+      await fetchUsers();
+    } catch (err) {
+      setError(err.message || `Error ${actionGerund} the account`);
     } finally {
       setLoadingId(null);
     }
@@ -60,7 +87,7 @@ const UsersManagement = () => {
             <div className="w-full sm:w-64">
               <input
                 type="text"
-                placeholder="Buscar por nombre o matrícula..."
+                placeholder="Search by name, ID, or email..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="figma-input"
@@ -73,7 +100,7 @@ const UsersManagement = () => {
               <thead>
                 <tr className="text-xs font-bold">
                   <th className="pb-3 pr-3">User:</th>
-                  <th className="pb-3 px-3">Id:</th>
+                  <th className="pb-3 px-3">ID:</th>
                   <th className="pb-3 px-3">Email:</th>
                   <th className="pb-3 px-3">Status:</th>
                   <th className="pb-3 px-3">Role:</th>
@@ -94,44 +121,56 @@ const UsersManagement = () => {
                     </td>
                     <td className="py-2.5 px-3 border-b border-[#001326]/40">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white ${
-                          u.activo ? 'bg-emerald-600' : 'bg-[#FE3B3B]'
-                        }`}
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white ${u.activo ? 'bg-emerald-600' : 'bg-[#FE3B3B]'
+                          }`}
                       >
-                        {u.activo ? 'ACTIVO' : 'INACTIVO'}
+                        {u.activo ? 'ACTIVE' : 'INACTIVE'}
                       </span>
                     </td>
                     <td className="py-2.5 px-3 border-b border-[#001326]/40">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white ${
-                          u.rol === 'ADMIN' ? 'bg-[#0050B3]' : 'bg-[#001326]'
-                        }`}
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white ${u.rol === 'ADMIN' ? 'bg-[#0050B3]' : 'bg-[#001326]'
+                          }`}
                       >
                         {u.rol}
                       </span>
                     </td>
                     <td className="py-2 pl-3 text-right">
-                      <button
-                        type="button"
-                        disabled={loadingId === u.id}
-                        onClick={() => handleToggleRole(u)}
-                        className={`px-4 py-1 text-[11px] uppercase disabled:opacity-50 disabled:cursor-not-allowed ${
-                          u.rol === 'ADMIN' ? 'figma-btn-red' : 'figma-btn-orange'
-                        }`}
-                      >
-                        {loadingId === u.id
-                          ? '...'
-                          : u.rol === 'ADMIN'
-                          ? 'MAKE USER'
-                          : 'MAKE ADMIN'}
-                      </button>
+                      <div className="inline-flex flex-col items-stretch justify-end gap-2">
+                        <button
+                          type="button"
+                          disabled={loadingId === u.id}
+                          onClick={() => handleToggleRole(u)}
+                          className={`px-4 py-1 text-[11px] uppercase disabled:opacity-50 disabled:cursor-not-allowed ${u.rol === 'ADMIN' ? 'figma-btn-red' : 'figma-btn-orange'
+                            }`}
+                        >
+                          {loadingId === u.id
+                            ? '...'
+                            : u.rol === 'ADMIN'
+                              ? 'MAKE USER'
+                              : 'MAKE ADMIN'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={loadingId === u.id}
+                          onClick={() => handleToggleStatus(u)}
+                          className={`px-3.5 py-1 rounded-full text-[11px] font-bold uppercase text-white border border-[#0050B3] whitespace-nowrap transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed ${u.activo ? 'bg-[#001326]' : 'bg-emerald-600'
+                            }`}
+                        >
+                          {loadingId === u.id
+                            ? '...'
+                            : u.activo
+                              ? 'DEACTIVATE'
+                              : 'ACTIVATE'}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
                 {filteredUsers.length === 0 && (
                   <tr>
                     <td colSpan="6" className="py-6 text-center opacity-70">
-                      No se encontraron usuarios.
+                      No users found.
                     </td>
                   </tr>
                 )}

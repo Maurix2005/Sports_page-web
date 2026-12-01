@@ -13,7 +13,7 @@ const Reception = () => {
     try {
       const data = await apiFetch('/sports/loans');
       const onlyActives = Array.isArray(data)
-        ? data.filter((loan) => loan.estatus === 'ACTIVO')
+        ? data.filter((loan) => loan.estatus === 'ACTIVE')
         : [];
       setActiveLoans(onlyActives);
     } catch (err) {
@@ -28,7 +28,7 @@ const Reception = () => {
   const handleReturnSubmit = async (e) => {
     e.preventDefault();
     if (!selectedLoan) {
-      setError('Selecciona primero un préstamo de la lista (botón RECEIVE).');
+      setError('Select a loan from the list using the RECEIVE button.');
       return;
     }
 
@@ -49,7 +49,7 @@ const Reception = () => {
       setNotas('');
       await fetchActiveLoans();
     } catch (err) {
-      setError(err.message || 'Error al registrar la devolución');
+      setError(err.message || 'Error registering the return');
     } finally {
       setLoading(false);
     }
@@ -65,7 +65,7 @@ const Reception = () => {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Tarjeta Izquierda: Active Loans */}
+          {/* Left Card: Active Loans */}
           <div className="lg:col-span-7 figma-card p-6 md:p-8">
             <h2 className="mb-4">Active Loans:</h2>
 
@@ -74,7 +74,7 @@ const Reception = () => {
                 <thead>
                   <tr className="text-xs font-bold">
                     <th className="pb-2 pr-2">Item:</th>
-                    <th className="pb-2 px-2">Cant:</th>
+                    <th className="pb-2 px-2">Qty:</th>
                     <th className="pb-2 px-2">User:</th>
                     <th className="pb-2 px-2">ACT:</th>
                     <th className="pb-2 pl-2 text-right"></th>
@@ -113,7 +113,7 @@ const Reception = () => {
                   {activeLoans.length === 0 && (
                     <tr>
                       <td colSpan="5" className="py-6 text-center opacity-70">
-                        No hay préstamos activos pendientes de recepción.
+                        No active loans pending receipt.
                       </td>
                     </tr>
                   )}
@@ -122,26 +122,26 @@ const Reception = () => {
             </div>
           </div>
 
-          {/* Tarjeta Derecha: Receive Item */}
+          {/* Right Card: Receive Item */}
           <div className="lg:col-span-5 figma-card p-6 md:p-8">
             <h2 className="mb-2">Receive Item:</h2>
             <p className="text-xs font-bold text-[#0050B3] mb-4">
               {selectedLoan
-                ? `Recibiendo: ${selectedLoan.item} (${selectedLoan.usuario})`
-                : 'Selecciona un préstamo con el botón RECEIVE'}
+                ? `Receiving: ${selectedLoan.item} (${selectedLoan.usuario})`
+                : 'Select a loan using the RECEIVE button'}
             </p>
 
             <form onSubmit={handleReturnSubmit} className="space-y-4">
               <div>
-                <label className="block font-bold text-xs mb-1">State:</label>
+                <label className="block font-bold text-xs mb-1">Condition:</label>
                 <select
                   value={estadoDevolucion}
                   onChange={(e) => setEstadoDevolucion(e.target.value)}
                   disabled={!selectedLoan || loading}
                   className="figma-input"
                 >
-                  <option value="BUENO">BUENO</option>
-                  <option value="DANADO">DAÑADO</option>
+                  <option value="BUENO">GOOD</option>
+                  <option value="DANADO">DAMAGED</option>
                 </select>
               </div>
 
@@ -152,7 +152,7 @@ const Reception = () => {
                   value={notas}
                   onChange={(e) => setNotas(e.target.value)}
                   disabled={!selectedLoan || loading}
-                  placeholder="Estado en el que se entrega el material..."
+                  placeholder="Condition in which the equipment is returned..."
                   className="w-full px-3 py-2 rounded-2xl bg-[#DCE2EA] border border-[#0050B3] text-[#001326] text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#FB5607]"
                 />
               </div>

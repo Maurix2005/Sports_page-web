@@ -82,7 +82,7 @@ const ItemManagement = () => {
       handleCancelEdit();
       await fetchItems();
     } catch (err) {
-      setError(err.message || 'Error al guardar el artículo');
+      setError(err.message || 'Error saving the item');
     } finally {
       setLoading(false);
     }
@@ -98,7 +98,7 @@ const ItemManagement = () => {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Tarjeta Izquierda: New Item / Edit Item */}
+          {/* Left Card: New Item / Edit Item */}
           <div className="lg:col-span-5 figma-card p-6 md:p-8">
             <h2 className="mb-5">
               {editingId ? 'Edit Item:' : 'New Item:'}
@@ -126,7 +126,7 @@ const ItemManagement = () => {
                   name="nombre"
                   required
                   disabled={!!editingId || loading}
-                  placeholder="Balón Fútbol #5"
+                  placeholder="Soccer Ball #5"
                   value={formData.nombre}
                   onChange={handleChange}
                   className="figma-input disabled:opacity-60"
@@ -140,7 +140,7 @@ const ItemManagement = () => {
                   name="deporte"
                   required
                   disabled={!!editingId || loading}
-                  placeholder="Fútbol"
+                  placeholder="Soccer"
                   value={formData.deporte}
                   onChange={handleChange}
                   className="figma-input disabled:opacity-60"
@@ -148,7 +148,7 @@ const ItemManagement = () => {
               </div>
 
               <div>
-                <label className="block font-bold text-xs mb-1">State:</label>
+                <label className="block font-bold text-xs mb-1">Condition:</label>
                 <select
                   name="estadoFisico"
                   value={formData.estadoFisico}
@@ -171,7 +171,7 @@ const ItemManagement = () => {
                   name="cantidadTotal"
                   min="1"
                   required
-                  placeholder={editingId ? 'Nuevo total' : ''}
+                  placeholder={editingId ? 'New total' : ''}
                   value={formData.cantidadTotal}
                   onChange={handleChange}
                   disabled={loading}
@@ -200,7 +200,7 @@ const ItemManagement = () => {
             </form>
           </div>
 
-          {/* Tarjeta Derecha: Registered Items */}
+          {/* Right Card: Registered Items */}
           <div className="lg:col-span-7 figma-card p-6 md:p-8">
             <h2 className="mb-4">Registered Items</h2>
 
@@ -210,8 +210,8 @@ const ItemManagement = () => {
                   <tr className="text-xs font-bold border-b border-[#001326]/30">
                     <th className="pb-2 pr-2">Code:</th>
                     <th className="pb-2 px-2">Name:</th>
-                    <th className="pb-2 px-2">Status:</th>
-                    <th className="pb-2 px-2">Disp.:</th>
+                    <th className="pb-2 px-2">Condition:</th>
+                    <th className="pb-2 px-2">Avail.:</th>
                     <th className="pb-2 pl-2 text-right"></th>
                   </tr>
                 </thead>
@@ -244,7 +244,7 @@ const ItemManagement = () => {
                   {items.length === 0 && (
                     <tr>
                       <td colSpan="5" className="py-6 text-center opacity-70">
-                        No hay artículos registrados.
+                        No registered items found.
                       </td>
                     </tr>
                   )}

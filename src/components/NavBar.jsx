@@ -26,7 +26,7 @@ const NavBar = () => {
             to={isAdmin ? '/admin/items' : '/inventory'}
             className="text-xl font-bold tracking-wide text-white hover:text-[#EAE2D3] transition"
           >
-            Coordinación deportiva
+            Sports Coordination
           </Link>
           <span className="px-3 py-0.5 rounded-full bg-[#F05A1A] text-white text-[10px] font-bold uppercase tracking-wider">
             {user?.rol}
@@ -58,7 +58,7 @@ const NavBar = () => {
             onClick={logout}
             className="px-4 py-1.5 rounded-full border border-[#FB5607] text-[#FB5607] hover:bg-[#FB5607] hover:text-white text-xs font-bold transition duration-200 cursor-pointer"
           >
-            Salir
+            Log Out
           </button>
         </nav>
 
